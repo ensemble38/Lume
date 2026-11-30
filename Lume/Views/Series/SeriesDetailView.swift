@@ -83,6 +83,14 @@ struct SeriesDetailView: View {
         #if os(tvOS)
             TVSeriesDetailView(series: series)
         #else
+            presentationView
+        #endif
+    }
+
+    #if !os(tvOS)
+        /// Separate opaque result types keep Xcode's release-mode SwiftUI type
+        /// checking bounded while preserving the exact modifier order.
+        private var contentView: some View {
             Group {
                 if isLoadingTMDB {
                     loadingView
@@ -93,17 +101,31 @@ struct SeriesDetailView: View {
                 }
             }
             .background(backgroundColor)
+        }
+
+        private var navigationView: some View {
             #if os(iOS)
-                .toolbar(.hidden, for: .tabBar)
-                .navigationBarBackButtonHidden(true)
-                .toolbarBackground(.hidden, for: .navigationBar)
+                contentView
+                    .toolbar(.hidden, for: .tabBar)
+                    .navigationBarBackButtonHidden(true)
+                    .toolbarBackground(.hidden, for: .navigationBar)
+            #else
+                contentView
             #endif
+        }
+
+        private var taskView: some View {
+            navigationView
                 .toolbar { toolbarContent }
                 .task(id: series.id) { await loadDetail() }
                 // Separate task so a stale-cache refresh runs alongside the
                 // enrichment chain above instead of delaying the first paint,
                 // and still gets cancelled when the screen goes away.
                 .task(id: activeSeries?.id) { await refreshEpisodesIfStale() }
+        }
+
+        private var observationView: some View {
+            taskView
                 .onChange(of: series.similarTMDBIds) { resolveSimilar() }
                 .onChange(of: refreshToken) { resolveSimilar() }
                 .onChange(of: shown.episodes.count) { recomputeSeasons() }
@@ -111,16 +133,27 @@ struct SeriesDetailView: View {
                     if isNil { refreshGroupState() }
                 }
                 .onChange(of: sourcesKey) { resolveSources() }
+        }
+
+        private var lifecycleView: some View {
+            observationView
                 .contentSourcePicker($sourcePicker, onDismiss: playPendingPick) { pendingPick = $0 }
+        }
+
+        private var presentationView: some View {
             #if os(iOS)
-                .fullScreenCover(item: $playingMedia, onDismiss: takeSourceFailure) { media in
-                    FullScreenPlayerView(media: media)
-                }
+                lifecycleView
+                    .fullScreenCover(item: $playingMedia, onDismiss: takeSourceFailure) { media in
+                        FullScreenPlayerView(media: media)
+                    }
             #elseif os(macOS)
-                .onChange(of: VODSourceFailureHandoff.shared.pending?.id) { takeSourceFailure() }
+                lifecycleView
+                    .onChange(of: VODSourceFailureHandoff.shared.pending?.id) { takeSourceFailure() }
+            #else
+                lifecycleView
             #endif
-        #endif
-    }
+        }
+    #endif
 
     /// Keep the view-modifier expression small enough for release-mode type
     /// checking. This is the same initial-load sequence that previously lived
