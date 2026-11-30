@@ -99,18 +99,7 @@ struct SeriesDetailView: View {
                 .toolbarBackground(.hidden, for: .navigationBar)
             #endif
                 .toolbar { toolbarContent }
-                .task(id: series.id) {
-                    resolveSources()
-                    refreshGroupState()
-                    activeSeries = initialSource()
-                    await loadEpisodesIfNeeded()
-                    await enrichIfNeeded()
-                    await enrichSeriesRatingsIfNeeded(series, context: modelContext)
-                    resolveSimilar()
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        isLoadingTMDB = false
-                    }
-                }
+                .task(id: series.id) { await loadDetail() }
                 // Separate task so a stale-cache refresh runs alongside the
                 // enrichment chain above instead of delaying the first paint,
                 // and still gets cancelled when the screen goes away.
@@ -131,6 +120,23 @@ struct SeriesDetailView: View {
                 .onChange(of: VODSourceFailureHandoff.shared.pending?.id) { takeSourceFailure() }
             #endif
         #endif
+    }
+
+    /// Keep the view-modifier expression small enough for release-mode type
+    /// checking. This is the same initial-load sequence that previously lived
+    /// inline in `body`.
+    @MainActor
+    private func loadDetail() async {
+        resolveSources()
+        refreshGroupState()
+        activeSeries = initialSource()
+        await loadEpisodesIfNeeded()
+        await enrichIfNeeded()
+        await enrichSeriesRatingsIfNeeded(series, context: modelContext)
+        resolveSimilar()
+        withAnimation(.easeInOut(duration: 0.3)) {
+            isLoadingTMDB = false
+        }
     }
 
     // MARK: - Loading
