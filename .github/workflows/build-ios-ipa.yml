@@ -96,6 +96,12 @@ jobs:
             [ -n "$MDBLIST_CLIENT_ID" ]     && echo "MDBLIST_CLIENT_ID=$MDBLIST_CLIENT_ID"
           } > .env || true
 
+      - name: Restore Swift package cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/Lume-SPM
+          key: lume-spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Lume/Lume.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'Lume/LumeAetherBridge/Package.resolved') }}
+
       - name: Resolve Swift packages
         run: |
           set -euo pipefail
