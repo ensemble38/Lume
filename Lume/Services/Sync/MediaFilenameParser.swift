@@ -40,7 +40,7 @@ nonisolated enum MediaFilenameParser {
     /// Extensions the walk treats as playable media. Supersets
     /// `M3UClassifier.vodExtensions` with the container formats a file share
     /// carries but an IPTV provider doesn't serve as VOD.
-    static let mediaExtensions: Set<String> = M3UClassifier.vodExtensions.union([
+    static let mediaExtensions: Set<String> = M3UClassifier.vodExtensions.addingAll([
         "ts", "m2ts", "mts", "m2v", "mpv", "ogv", "ogm", "3gp", "divx", "vob", "rmvb", "asf", "f4v"
     ])
 

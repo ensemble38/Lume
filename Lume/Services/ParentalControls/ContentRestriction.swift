@@ -44,7 +44,7 @@ nonisolated struct ContentRestriction: Equatable {
         restrictedCategoryIDs: Set<String> = [],
         hiddenCategoryIDs: Set<String> = []
     ) {
-        let excluded = isActive ? hiddenCategoryIDs.union(restrictedCategoryIDs) : hiddenCategoryIDs
+        let excluded = isActive ? hiddenCategoryIDs.addingAll(restrictedCategoryIDs) : hiddenCategoryIDs
         self.isActive = isActive
         self.restrictedCategoryIDs = restrictedCategoryIDs
         self.hiddenCategoryIDs = hiddenCategoryIDs

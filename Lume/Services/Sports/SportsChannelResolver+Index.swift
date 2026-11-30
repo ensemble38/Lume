@@ -57,9 +57,9 @@ nonisolated extension SportsChannelResolver {
             for (channelId, listings) in guide {
                 var words = Set<Substring>()
                 for listing in listings {
-                    words.formUnion(listing.normalizedTitle.split(separator: " "))
-                    words.formUnion(listing.normalizedSubtitle.split(separator: " "))
-                    words.formUnion(listing.normalizedDescription.split(separator: " "))
+                    words.insertAll(listing.normalizedTitle.split(separator: " "))
+                    words.insertAll(listing.normalizedSubtitle.split(separator: " "))
+                    words.insertAll(listing.normalizedDescription.split(separator: " "))
                 }
                 guideWords[channelId] = words
             }
@@ -67,7 +67,7 @@ nonisolated extension SportsChannelResolver {
             for (index, channel) in channels.enumerated() {
                 var words = Set(channel.nameHaystack.split(separator: " "))
                 if let channelId = channel.summary.epgChannelId, let fromGuide = guideWords[channelId] {
-                    words.formUnion(fromGuide)
+                    words.insertAll(fromGuide)
                 }
                 for word in words {
                     channelsByWord[word, default: []].append(index)
@@ -90,7 +90,7 @@ nonisolated extension SportsChannelResolver {
             var result = Set<Int>()
             for phrase in phrases {
                 guard let first = phrase.split(separator: " ").first else { continue }
-                result.formUnion(channelsByWord[first] ?? [])
+                result.insertAll(channelsByWord[first] ?? [])
             }
             return result
         }
@@ -99,7 +99,7 @@ nonisolated extension SportsChannelResolver {
         func pickedChannels(competitionKey: String) -> Set<Int> {
             var result = Set<Int>()
             for key in pickedKeys[competitionKey] ?? [] {
-                result.formUnion(channelsByKey[key] ?? [])
+                result.insertAll(channelsByKey[key] ?? [])
             }
             return result
         }
@@ -109,10 +109,10 @@ nonisolated extension SportsChannelResolver {
         func candidates(for fixture: SportsFixture) -> [Int] {
             var result = pickedChannels(competitionKey: fixture.leagueId)
             if let home = fixture.home?.team, fixture.away?.team != nil {
-                result.formUnion(channels(mentioningAnyOf: SportsMatcher.tokens(for: home)))
-                result.formUnion(channels(mentioningAnyOf: SportsCompetitionMatcher.phrases(leagueId: fixture.leagueId)))
+                result.insertAll(channels(mentioningAnyOf: SportsMatcher.tokens(for: home)))
+                result.insertAll(channels(mentioningAnyOf: SportsCompetitionMatcher.phrases(leagueId: fixture.leagueId)))
             } else {
-                result.formUnion(channels(mentioningAnyOf: SportsRaceMatcher.seriesPhrases(leagueId: fixture.leagueId)))
+                result.insertAll(channels(mentioningAnyOf: SportsRaceMatcher.seriesPhrases(leagueId: fixture.leagueId)))
             }
             return result.sorted()
         }

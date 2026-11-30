@@ -138,8 +138,8 @@ extension CloudSyncEngine {
         // Union of all three sources, so a restriction lifted on either side is
         // still visited — an id that vanished locally is exactly what the shadow
         // is there to remember.
-        var ids = localIDs.union(mirrorsByID.keys)
-        ids.formUnion(shadow.categoryRestrictionShadowIDs())
+        var ids = localIDs.addingAll(mirrorsByID.keys)
+        ids.insertAll(shadow.categoryRestrictionShadowIDs())
         guard !ids.isEmpty else { return }
 
         // One chunked `IN` fetch for every id this pass touches, rather than a

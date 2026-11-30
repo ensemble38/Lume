@@ -20,7 +20,7 @@ extension ContentSyncManager {
         var showsByRatingKey: [String: PlexMetadata] = [:]
         var seen = seenSeries
         _ = try await pageThroughPlexItems(type: PlexClient.showType, scope: scope, progress: nil, unit: "series") { items in
-            seen.formUnion(upsertPlexSeries(items, scope: scope))
+            seen.insertAll(upsertPlexSeries(items, scope: scope))
             for item in items {
                 showsByRatingKey[item.ratingKey] = item
             }
@@ -35,8 +35,8 @@ extension ContentSyncManager {
             type: PlexClient.episodeType, scope: scope, progress: progress, unit: "episode(s)"
         ) { items in
             let (series, episodes) = upsertPlexEpisodes(items, showShells: shells, scope: scope)
-            seen.formUnion(series)
-            seenEp.formUnion(episodes)
+            seen.insertAll(series)
+            seenEp.insertAll(episodes)
         }
         seenSeries = seen
         seenEpisodes = seenEp

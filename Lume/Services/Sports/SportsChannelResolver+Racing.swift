@@ -103,7 +103,7 @@ nonisolated extension SportsChannelResolver {
 
             let titleSessions = SportsRaceMatcher.sessions(in: title, ignoring: series)
             let subtitleSessions = SportsRaceMatcher.sessions(in: subtitle, ignoring: series)
-            let named = titleSessions.union(subtitleSessions)
+            let named = titleSessions.addingAll(subtitleSessions)
             // Naming another session of the weekend rules the programme out.
             if let kind, !named.isEmpty, !named.contains(kind) { continue }
             let namesThis = kind.map { named.contains($0) } ?? false

@@ -96,7 +96,7 @@ nonisolated enum TitleGroupPrimaries {
     static func note(before: RowState, after row: some TitleGroupedRow, into keys: inout Set<CategoryKey>) {
         let after = RowState(row)
         guard before != after else { return }
-        keys.formUnion(before.departedKeys)
+        keys.insertAll(before.departedKeys)
         if let new = after.categoryKey { keys.insert(new) }
     }
 
@@ -118,7 +118,7 @@ nonisolated enum TitleGroupPrimaries {
         from context: ModelContext,
         recordingInto keys: inout Set<CategoryKey>
     ) {
-        keys.formUnion(RowState(row).departedKeys)
+        keys.insertAll(RowState(row).departedKeys)
         context.delete(row)
     }
 
@@ -151,8 +151,8 @@ nonisolated enum TitleGroupPrimaries {
         preferredLanguages: [String] = PlayerLanguageOptions.load().preferredAudioLanguages
     ) {
         var touched = touched
-        touched.movies.formUnion(bridge(groupKeys: Set(touched.movies.map(\.titleGroupKey)), using: .movies, in: context))
-        touched.series.formUnion(bridge(groupKeys: Set(touched.series.map(\.titleGroupKey)), using: .series, in: context))
+        touched.movies.insertAll(bridge(groupKeys: Set(touched.movies.map(\.titleGroupKey)), using: .movies, in: context))
+        touched.series.insertAll(bridge(groupKeys: Set(touched.series.map(\.titleGroupKey)), using: .series, in: context))
         reelect(categoryKeys: touched, in: context, preferredLanguages: preferredLanguages)
     }
 
@@ -345,11 +345,11 @@ nonisolated extension TitleGroupPrimaries.Deferred {
         func groupKeys(in container: ModelContainer, wholeCategory: (String, ModelContext) throws -> [String]) throws -> Set<String> {
             var result = Set<String>()
             for categoryKeys in keys.values {
-                result.formUnion(categoryKeys)
+                result.insertAll(categoryKeys)
             }
             for categoryId in whole {
                 try autoreleasepool {
-                    try result.formUnion(wholeCategory(categoryId, ModelContext(container)))
+                    try result.insertAll(wholeCategory(categoryId, ModelContext(container)))
                 }
             }
             return result

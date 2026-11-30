@@ -36,10 +36,10 @@
         static func values(url: URL, httpHeaders: [String: String]?) -> Set<String> {
             var values: Set<String> = []
             if let components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
-                values.formUnion([components.user, components.password].compactMap(\.self))
+                values.insertAll([components.user, components.password].compactMap(\.self))
             }
-            values.formUnion(shortXtreamCredentials(in: url))
-            values.formUnion(longXtreamCredentials(in: url))
+            values.insertAll(shortXtreamCredentials(in: url))
+            values.insertAll(longXtreamCredentials(in: url))
             for value in (httpHeaders ?? [:]).values {
                 values.insert(value)
                 // `Bearer <token>`, `Basic <base64>`: the token also travels alone.

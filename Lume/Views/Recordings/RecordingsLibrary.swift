@@ -82,7 +82,7 @@ enum RecordingsLibrary {
         guard restriction.isActive, !restriction.restrictedCategoryIDs.isEmpty else { return [] }
         let refs = recordings.map { ($0.id, $0.sourceRef.flatMap(RecordingSourceRef.init(rawValue:))) }
         let unattributed = hidesUnattributed ? Set(refs.filter { $0.1 == nil }.map(\.0)) : []
-        return unattributed.union(restrictedRecordingIDs(recordings, refs: refs, restriction: restriction, context: context))
+        return unattributed.addingAll(restrictedRecordingIDs(recordings, refs: refs, restriction: restriction, context: context))
     }
 
     private static func restrictedRecordingIDs(

@@ -192,7 +192,7 @@ nonisolated enum SportsMatcher {
 
         var result: Set<String> = []
         for name in names {
-            result.formUnion(tokens(forName: name))
+            result.insertAll(tokens(forName: name))
         }
         return result
     }

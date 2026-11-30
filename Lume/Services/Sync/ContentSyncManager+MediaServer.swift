@@ -107,7 +107,7 @@ extension ContentSyncManager {
         let movies = try await walkJellyfinLibraries(movieScopes, progress: progress) { scope in
             try await self.syncJellyfinMovies(scope: scope)
         }
-        let seenMovies = movies.values.reduce(into: Set<String>()) { $0.formUnion($1.seen) }
+        let seenMovies = movies.values.reduce(into: Set<String>()) { $0.insertAll($1.seen) }
         let moviesComplete = movies.allRead && movies.values.allSatisfy(\.complete)
         pruneJellyfinMovies(playlistId: playlistId, flavor: flavor, seenIds: seenMovies, fetched: !movieViews.isEmpty && moviesComplete)
         await progress?.complete(.movies)
@@ -376,7 +376,7 @@ extension ContentSyncManager {
     private func syncJellyfinMovies(scope: JellyfinViewScope) async throws -> (seen: Set<String>, complete: Bool) {
         var seen = Set<String>()
         let walk = try await pageThroughJellyfinItems(types: ["Movie"], scope: scope, unit: "movie(s)") { items in
-            seen.formUnion(upsertJellyfinMovies(items, scope: scope))
+            seen.insertAll(upsertJellyfinMovies(items, scope: scope))
         }
         Logger.database.info("\(scope.flavor.displayName, privacy: .public) movies synced for library \(scope.view.name, privacy: .public): \(walk.fetched, privacy: .public) item(s)")
         return (seen, walk.complete)

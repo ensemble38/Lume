@@ -211,8 +211,8 @@ actor CloudSyncEngine {
         let localByID = try fetchLocalPlaylists()
         let mirrorsByID = try fetchPlaylistMirrors()
 
-        var ids = Set(localByID.keys).union(mirrorsByID.keys)
-        ids.formUnion(shadow.playlistShadowIDs().compactMap(UUID.init(uuidString:)))
+        var ids = Set(localByID.keys).addingAll(mirrorsByID.keys)
+        ids.insertAll(shadow.playlistShadowIDs().compactMap(UUID.init(uuidString:)))
 
         var live = Set<String>()
         for id in ids {
@@ -238,8 +238,8 @@ actor CloudSyncEngine {
         let mirrors = try fetchContentMirrors()
         let localValues = try fetchLocalContentValues()
 
-        var ids = Set(mirrors.keys).union(localValues.keys)
-        ids.formUnion(shadow.contentShadowIDs())
+        var ids = Set(mirrors.keys).addingAll(localValues.keys)
+        ids.insertAll(shadow.contentShadowIDs())
 
         // Pull verdicts whose catalog model isn't already in `localValues` are
         // deferred and resolved with one batched fetch per kind below — a fresh
@@ -335,8 +335,8 @@ actor CloudSyncEngine {
         let localByID = try fetchLocalManualEPGSources()
         let mirrorsByID = try fetchEPGSourceMirrors()
 
-        var ids = Set(localByID.keys).union(mirrorsByID.keys)
-        ids.formUnion(shadow.epgSourceShadowIDs().compactMap(UUID.init(uuidString:)))
+        var ids = Set(localByID.keys).addingAll(mirrorsByID.keys)
+        ids.insertAll(shadow.epgSourceShadowIDs().compactMap(UUID.init(uuidString:)))
 
         for id in ids {
             let verdict = CloudSyncMerge.reconcile(

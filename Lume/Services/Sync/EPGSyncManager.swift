@@ -104,8 +104,8 @@ actor EPGSyncManager {
                 continue
             }
             let result = ingest(download, knownChannelIDs: unclaimedChannelIDs)
-            unclaimedChannelIDs.subtract(result.claimedChannelIDs)
-            seenListingIDs.formUnion(result.listingIDs)
+            unclaimedChannelIDs.removeAll(result.claimedChannelIDs)
+            seenListingIDs.insertAll(result.listingIDs)
             anySucceeded = anySucceeded || result.didSync
         }
 

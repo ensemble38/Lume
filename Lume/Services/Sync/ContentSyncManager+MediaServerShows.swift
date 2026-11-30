@@ -31,9 +31,9 @@ extension ContentSyncManager {
         var complete = true
 
         mutating func merge(_ other: JellyfinShowsSeen) {
-            series.formUnion(other.series)
-            episodes.formUnion(other.episodes)
-            episodesFetchedPerShow.formUnion(other.episodesFetchedPerShow)
+            series.insertAll(other.series)
+            episodes.insertAll(other.episodes)
+            episodesFetchedPerShow.insertAll(other.episodesFetchedPerShow)
             complete = complete && other.complete
         }
     }
@@ -46,8 +46,8 @@ extension ContentSyncManager {
         var librarySeries = Set<String>()
         let seriesWalk = try await pageThroughJellyfinItems(types: ["Series"], scope: scope, unit: "series") { items in
             let ids = upsertJellyfinSeries(items, scope: scope)
-            seenSeries.formUnion(ids)
-            librarySeries.formUnion(ids)
+            seenSeries.insertAll(ids)
+            librarySeries.insertAll(ids)
             shells.insert(items)
         }
 
@@ -60,14 +60,14 @@ extension ContentSyncManager {
         let resolvedShells = shells
         let episodeWalk = try await pageThroughJellyfinItems(types: ["Episode"], scope: scope, unit: "episode(s)") { items in
             let (series, episodes) = upsertJellyfinEpisodes(items, seriesShells: resolvedShells, scope: scope)
-            seenSeries.formUnion(series)
-            seenEpisodes.formUnion(episodes)
+            seenSeries.insertAll(series)
+            seenEpisodes.insertAll(episodes)
         }
         let episodeCount = episodeWalk.fetched
         var seen = JellyfinShowsSeen(series: seenSeries, episodes: seenEpisodes)
         seen.complete = seriesWalk.complete && episodeWalk.complete
         if episodeCount == 0, !librarySeries.isEmpty {
-            seen.episodesFetchedPerShow.formUnion(librarySeries)
+            seen.episodesFetchedPerShow.insertAll(librarySeries)
             Logger.database.info("\(scope.flavor.displayName, privacy: .public) library \(scope.view.name, privacy: .public) lists \(librarySeries.count, privacy: .public) series but no episodes; episodes load per show")
         }
         Logger.database.info("\(scope.flavor.displayName, privacy: .public) shows synced for library \(scope.view.name, privacy: .public): \(episodeCount, privacy: .public) episode(s)")

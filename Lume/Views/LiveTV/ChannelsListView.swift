@@ -183,7 +183,7 @@ struct ChannelsList: View {
             // `pending`, not `resolved`: a channel the guide has nothing for
             // must still count as looked up, or every page would ask again.
             epgByChannel.merge(resolved) { _, new in new }
-            resolvedChannelIds.formUnion(pending)
+            resolvedChannelIds.insertAll(pending)
         } else {
             epgByChannel = resolved
             resolvedChannelIds = Set(pending)

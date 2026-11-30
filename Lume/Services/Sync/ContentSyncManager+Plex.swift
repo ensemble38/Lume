@@ -237,7 +237,7 @@ extension ContentSyncManager {
         let fetched = try await pageThroughPlexItems(
             type: PlexClient.movieType, scope: scope, progress: progress, unit: "movie(s)"
         ) { items in
-            seen.formUnion(upsertPlexMovies(items, scope: scope))
+            seen.insertAll(upsertPlexMovies(items, scope: scope))
         }
         seenIds = seen
         Logger.database.info("Plex movies synced for section \(scope.section.title, privacy: .public): \(fetched, privacy: .public) item(s)")

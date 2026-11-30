@@ -352,7 +352,7 @@ extension ContentSyncManager {
     private func importLive(_ entries: [M3UEntry], playlistId: UUID, state: M3UImportState, context: ModelContext) {
         guard !entries.isEmpty else { return }
         let ids = entries.map { "\(playlistId.uuidString)-live-\(M3UIdentity.key(for: $0.url))" }
-        state.seenLiveIds.formUnion(ids.lazy.map(M3UIdentity.hash64))
+        state.seenLiveIds.insertAll(ids.lazy.map(M3UIdentity.hash64))
         var existing: [String: LiveStream] = [:]
         let fetched = (try? context.fetch(
             FetchDescriptor<LiveStream>(predicate: #Predicate { ids.contains($0.id) })
@@ -395,7 +395,7 @@ extension ContentSyncManager {
     ) {
         guard !entries.isEmpty else { return }
         let ids = entries.map { "\(playlistId.uuidString)-movie-\(M3UIdentity.key(for: $0.url))" }
-        state.seenMovieIds.formUnion(ids.lazy.map(M3UIdentity.hash64))
+        state.seenMovieIds.insertAll(ids.lazy.map(M3UIdentity.hash64))
         var existing: [String: Movie] = [:]
         let fetched = (try? context.fetch(
             FetchDescriptor<Movie>(predicate: #Predicate { ids.contains($0.id) })
@@ -441,8 +441,8 @@ extension ContentSyncManager {
         let episodeIds = entries.enumerated().map { index, entry in
             M3UIdentity.episodeId(seriesId: seriesIds[index], url: entry.0.url)
         }
-        state.seenSeriesIds.formUnion(seriesIds.lazy.map(M3UIdentity.hash64))
-        state.seenEpisodeIds.formUnion(episodeIds.lazy.map(M3UIdentity.hash64))
+        state.seenSeriesIds.insertAll(seriesIds.lazy.map(M3UIdentity.hash64))
+        state.seenEpisodeIds.insertAll(episodeIds.lazy.map(M3UIdentity.hash64))
         var seriesById = existingSeries(ids: seriesIds, context: context)
         var existingEpisodes = existingEpisodes(ids: episodeIds, context: context)
         // The series fields are per-series, not per-episode: one show can carry

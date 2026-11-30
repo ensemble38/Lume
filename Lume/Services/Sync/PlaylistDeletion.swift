@@ -112,7 +112,7 @@ nonisolated enum PlaylistDeletion {
         var seriesGroupKeys = Set<String>()
         deletePaged(container: context.container, idOf: { (movie: Movie) in movie.id }, onDelete: { movie in
             guard movie.tmdbId != nil else { return }
-            movieGroupKeys.formUnion([movie.titleGroupKey, movie.titleMatchKey].compactMap(\.self))
+            movieGroupKeys.insertAll([movie.titleGroupKey, movie.titleMatchKey].compactMap(\.self))
         }, page: { cursor, limit in
             var descriptor = FetchDescriptor<Movie>(
                 predicate: #Predicate { $0.id.starts(with: prefix) && $0.id > cursor },
@@ -123,7 +123,7 @@ nonisolated enum PlaylistDeletion {
         })
         deletePaged(container: context.container, idOf: { (show: Series) in show.id }, onDelete: { show in
             guard show.tmdbId != nil else { return }
-            seriesGroupKeys.formUnion([show.titleGroupKey, show.titleMatchKey].compactMap(\.self))
+            seriesGroupKeys.insertAll([show.titleGroupKey, show.titleMatchKey].compactMap(\.self))
         }, page: { cursor, limit in
             var descriptor = FetchDescriptor<Series>(
                 predicate: #Predicate { $0.id.starts(with: prefix) && $0.id > cursor },

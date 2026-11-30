@@ -161,7 +161,8 @@ extension CloudSyncEngine {
     func mirrorReadiness() -> MirrorReadiness {
         do {
             let shadowPlaylists = Set(shadow.playlistShadowIDs().compactMap(UUID.init(uuidString:)))
-            let baselined = try shadowPlaylists.intersection(fetchLocalPlaylists().keys)
+            let localPlaylistIDs = try fetchLocalPlaylists().keys
+            let baselined = Set(shadowPlaylists.filter { localPlaylistIDs.contains($0) })
             let mirrored = try Set(fetchPlaylistMirrors().keys)
             let mirroredPrefixes = Set(mirrored.map(\.uuidString))
             let probe = try MirrorProbe(

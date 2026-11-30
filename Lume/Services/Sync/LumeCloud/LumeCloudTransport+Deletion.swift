@@ -48,7 +48,7 @@ extension LumeCloudTransport {
                     }
                 )
                 descriptor.propertiesToFetch = [\.logicalKey]
-                try keys.formUnion(context.fetch(descriptor).map(\.logicalKey))
+                try keys.insertAll(context.fetch(descriptor).map(\.logicalKey))
             }
             return Array(keys)
         }
@@ -90,7 +90,7 @@ extension LumeCloudTransport {
         }
         for entry in keysByModel.values {
             let present = try presentKeys(entry.keys, as: entry.model, in: context)
-            removed.formUnion(entry.keys.filter { !present.contains($0) })
+            removed.insertAll(entry.keys.filter { !present.contains($0) })
         }
         guard !removed.isEmpty else { return }
         liftQuotaHold()
@@ -110,7 +110,8 @@ extension LumeCloudTransport {
         as _: Model.Type,
         in context: ModelContext
     ) throws -> Set<String> {
-        try Set(mirrorRows(Model.self, withKeys: keys, in: context).map(\.lumeCloudKey)).intersection(keys)
+        let mirroredKeys = try mirrorRows(Model.self, withKeys: keys, in: context).map(\.lumeCloudKey)
+        return Set(mirroredKeys.filter { keys.contains($0) })
     }
 
     private func deleteRows<Model: LumeCloudPayloadMappable>(

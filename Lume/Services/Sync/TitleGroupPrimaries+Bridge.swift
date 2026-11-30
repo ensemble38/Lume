@@ -64,7 +64,7 @@ nonisolated extension TitleGroupPrimaries {
         let split = splitGroupKeys(groupKeys)
         var result = split.matchKeys
         for chunk in split.tmdbChunks {
-            result.formUnion(matchKeys(inTMDBGroups: chunk, using: queries, in: context))
+            result.insertAll(matchKeys(inTMDBGroups: chunk, using: queries, in: context))
         }
         return result
     }
@@ -76,7 +76,7 @@ nonisolated extension TitleGroupPrimaries {
         var result = split.matchKeys
         for chunk in split.tmdbChunks {
             autoreleasepool {
-                result.formUnion(matchKeys(inTMDBGroups: chunk, using: queries, in: ModelContext(container)))
+                result.insertAll(matchKeys(inTMDBGroups: chunk, using: queries, in: ModelContext(container)))
             }
         }
         return result
@@ -217,7 +217,7 @@ nonisolated extension TitleGroupPrimaries {
                 let context = ModelContext(container)
                 context.autosaveEnabled = false
                 let chunk = Set(matchKeys[start ..< min(start + bridgeKeysPerSave, matchKeys.count)])
-                moved.formUnion(bridge(matchKeys: chunk, using: queries, in: context))
+                moved.insertAll(bridge(matchKeys: chunk, using: queries, in: context))
                 if context.hasChanges { try context.save() }
             }
         }
