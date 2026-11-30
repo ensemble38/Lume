@@ -96,6 +96,98 @@ jobs:
             [ -n "$MDBLIST_CLIENT_ID" ]     && echo "MDBLIST_CLIENT_ID=$MDBLIST_CLIENT_ID"
           } > .env || true
 
+      - name: Restore VLCKit binary cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/VLCKit-4.0-20260831-1526.zip
+          key: vlckit-4.0-20260831-1526-c61a42052ec4c1315325fba81f8893f4ccf639d92bf61dd1b3c37c3a2f26b8e3
+
+      - name: Prepare reliable local VLCKit package
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/VLCKit-4.0-20260831-1526.zip"
+          expected_size=920551871
+          expected_sha256=c61a42052ec4c1315325fba81f8893f4ccf639d92bf61dd1b3c37c3a2f26b8e3
+          url='https://download.videolan.org/cocoapods/unstable/VLCKit-4.0-20260831-1526.zip'
+
+          valid_archive() {
+            [ -f "$archive" ] &&
+              [ "$(stat -f%z "$archive")" = "$expected_size" ] &&
+              printf '%s  %s\n' "$expected_sha256" "$archive" | shasum -a 256 -c -
+          }
+
+          if ! valid_archive; then
+            rm -f "$archive"
+            segment_dir="$RUNNER_TEMP/vlckit-segments"
+            rm -rf "$segment_dir"
+            mkdir -p "$segment_dir"
+            segment_count=8
+            segment_size=$(( (expected_size + segment_count - 1) / segment_count ))
+            pids=()
+            for index in $(seq 0 $((segment_count - 1))); do
+              start=$(( index * segment_size ))
+              end=$(( start + segment_size - 1 ))
+              if [ "$end" -ge "$expected_size" ]; then
+                end=$(( expected_size - 1 ))
+              fi
+              (
+                curl --fail --location --silent --show-error \
+                  --retry 12 --retry-delay 5 --retry-all-errors \
+                  --connect-timeout 30 --max-time 900 \
+                  --range "${start}-${end}" \
+                  --output "$segment_dir/segment-$(printf '%02d' "$index")" \
+                  "$url"
+                actual_size="$(stat -f%z "$segment_dir/segment-$(printf '%02d' "$index")")"
+                expected_segment_size=$(( end - start + 1 ))
+                [ "$actual_size" = "$expected_segment_size" ]
+              ) &
+              pids+=("$!")
+            done
+            for pid in "${pids[@]}"; do
+              wait "$pid"
+            done
+            cat "$segment_dir"/segment-* > "$archive"
+            valid_archive
+          fi
+
+          mkdir -p Vendor/VLCKit
+          cp "$archive" Vendor/VLCKit/VLCKit.zip
+          cat > Vendor/VLCKit/Package.swift <<'SWIFT'
+          // swift-tools-version: 5.9
+          import PackageDescription
+
+          let package = Package(
+              name: "VLCKit",
+              platforms: [.iOS(.v12), .macOS(.v10_13), .tvOS(.v12), .watchOS("7.4"), .visionOS(.v1)],
+              products: [.library(name: "VLCKit", targets: ["VLCKit"])],
+              targets: [.binaryTarget(name: "VLCKit", path: "VLCKit.zip")]
+          )
+          SWIFT
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          project = Path("Lume.xcodeproj/project.pbxproj")
+          text = project.read_text()
+          old = '''\t\tC6FF000C2FC5A59D00484603 /* XCRemoteSwiftPackageReference "VLCKit" */ = {
+\t\t\tisa = XCRemoteSwiftPackageReference;
+\t\t\trepositoryURL = "https://code.videolan.org/videolan/VLCKit.git";
+\t\t\trequirement = {
+\t\t\t\tkind = exactVersion;
+\t\t\t\tversion = "4.0.0-a24";
+\t\t\t};
+\t\t};'''
+          new = '''\t\tC6FF000C2FC5A59D00484603 /* XCLocalSwiftPackageReference "Vendor/VLCKit" */ = {
+\t\t\tisa = XCLocalSwiftPackageReference;
+\t\t\trelativePath = Vendor/VLCKit;
+\t\t};'''
+          if text.count(old) != 1:
+              raise SystemExit("Expected exactly one VLCKit package reference")
+          project.write_text(text.replace(old, new))
+          PY
+
+          swift package --package-path Vendor/VLCKit dump-package > "$RUNNER_TEMP/vlckit-package.json"
+
       - name: Restore Swift package cache
         uses: actions/cache@v4
         with:
