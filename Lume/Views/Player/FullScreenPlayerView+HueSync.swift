@@ -95,7 +95,7 @@ extension View {
 
     enum HueFrameSourceSink {
         case player(HueSyncController)
-        case multiViewSlot(HueSourceRouter<MultiViewSlot.ID>, MultiViewSlot.ID)
+        case multiViewSlot(HueSourceRouter, MultiViewSlot.ID)
 
         func register(_ source: any HueFrameSource) {
             switch self {

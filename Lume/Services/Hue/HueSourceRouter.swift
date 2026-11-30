@@ -11,7 +11,15 @@
 
 import Foundation
 
-final class HueSourceRouter<Key: Hashable> {
+/// Routes the UUID identity used by `MultiViewSlot`.
+///
+/// This was previously generic over an arbitrary `Hashable` key even though
+/// every production and test call site uses `MultiViewSlot.ID` (`UUID`).  Swift
+/// 6.3.3 in Xcode 26.6 crashes in EarlyPerfInliner while emitting the generic
+/// class' synthesized deallocating destructor.  Keeping the router concrete
+/// avoids that compiler defect without disabling optimization for the app.
+final class HueSourceRouter {
+    typealias Key = UUID
     private let debounce: Duration
     private let route: ((any HueFrameSource)?) -> Void
     private var sources: [Key: any HueFrameSource] = [:]

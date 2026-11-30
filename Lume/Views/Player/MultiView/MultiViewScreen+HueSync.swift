@@ -48,13 +48,13 @@ extension View {
 
 #if os(tvOS)
     extension EnvironmentValues {
-        @Entry var multiViewHueRouter: HueSourceRouter<MultiViewSlot.ID>?
+        @Entry var multiViewHueRouter: HueSourceRouter?
     }
 
     private struct MultiViewHueSync: ViewModifier {
         let audioSlotID: MultiViewSlot.ID
 
-        @State private var router = HueSourceRouter<MultiViewSlot.ID>(debounce: .milliseconds(400)) {
+        @State private var router = HueSourceRouter(debounce: .milliseconds(400)) {
             HueSyncController.shared.setSource($0)
         }
 

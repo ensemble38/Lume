@@ -398,7 +398,7 @@ struct MultiViewSessionTests {
     @Test func `the Hue source follows the tile with the audio`() async {
         let session = MultiViewSession(seed: [channel(1), channel(2)], layout: .two)
         let log = RouteLog()
-        let router = HueSourceRouter<MultiViewSlot.ID>(debounce: .zero) { log.record($0) }
+        let router = HueSourceRouter(debounce: .zero) { log.record($0) }
         let first = FakeHueSource()
         let second = FakeHueSource()
         router.register(first, for: session.slots[0].id)
@@ -415,7 +415,7 @@ struct MultiViewSessionTests {
     @Test func `a tile that registers after taking the audio still drives the lamps`() {
         let session = MultiViewSession(seed: [channel(1)], layout: .two)
         let log = RouteLog()
-        let router = HueSourceRouter<MultiViewSlot.ID>(debounce: .zero) { log.record($0) }
+        let router = HueSourceRouter(debounce: .zero) { log.record($0) }
         router.selectNow(session.audioSlotID)
         #expect(log.routed.isEmpty)
 
@@ -428,7 +428,7 @@ struct MultiViewSessionTests {
     @Test func `clearing the only playing tile leaves no source, so the lamps hold`() {
         let session = MultiViewSession(seed: [channel(1)], layout: .two)
         let log = RouteLog()
-        let router = HueSourceRouter<MultiViewSlot.ID>(debounce: .zero) { log.record($0) }
+        let router = HueSourceRouter(debounce: .zero) { log.record($0) }
         let source = FakeHueSource()
         let slotID = session.slots[0].id
         router.register(source, for: slotID)
@@ -445,7 +445,7 @@ struct MultiViewSessionTests {
     @Test func `an engine fallback in the audible tile swaps the source without a gap`() {
         let session = MultiViewSession(seed: [channel(1)], layout: .two)
         let log = RouteLog()
-        let router = HueSourceRouter<MultiViewSlot.ID>(debounce: .zero) { log.record($0) }
+        let router = HueSourceRouter(debounce: .zero) { log.record($0) }
         let slotID = session.audioSlotID
         let outgoing = FakeHueSource()
         let incoming = FakeHueSource()
@@ -463,7 +463,7 @@ struct MultiViewSessionTests {
     @Test func `flicking the audio across tiles only routes where it settles`() async {
         let session = MultiViewSession(seed: [channel(1), channel(2), channel(3)], layout: .three)
         let log = RouteLog()
-        let router = HueSourceRouter<MultiViewSlot.ID>(debounce: .milliseconds(50)) { log.record($0) }
+        let router = HueSourceRouter(debounce: .milliseconds(50)) { log.record($0) }
         let sources = session.slots.map { _ in FakeHueSource() }
         for (slot, source) in zip(session.slots, sources) {
             router.register(source, for: slot.id)
