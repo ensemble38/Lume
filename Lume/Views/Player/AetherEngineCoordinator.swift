@@ -255,10 +255,10 @@
         /// so every one is paired with a release.
         private func registerLogSecrets(for media: PlayableMedia) {
             let secrets = AetherLogSecrets.values(url: media.url, httpHeaders: media.httpHeaders)
-            for secret in secrets.subtracting(registeredLogSecrets) {
+            for secret in secrets where !registeredLogSecrets.contains(secret) {
                 LumeAetherBridge.registerLogSecret(secret)
             }
-            for secret in registeredLogSecrets.subtracting(secrets) {
+            for secret in registeredLogSecrets where !secrets.contains(secret) {
                 LumeAetherBridge.unregisterLogSecret(secret)
             }
             registeredLogSecrets = secrets

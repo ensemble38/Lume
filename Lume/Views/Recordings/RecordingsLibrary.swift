@@ -100,7 +100,8 @@ enum RecordingsLibrary {
         let visible = RecordingRequestPlanner.visibleRecordings(recordings, restriction: restriction) { ref in
             categoryByStream[ref.streamID] ?? nil
         }
-        return Set(recordings.map(\.id)).subtracting(visible.map(\.id))
+        let visibleIDs = Set(visible.map(\.id))
+        return Set(recordings.map(\.id).filter { !visibleIDs.contains($0) })
     }
 }
 

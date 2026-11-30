@@ -147,7 +147,8 @@ final class BonjourServiceBrowser<Item: BonjourDiscoveredService> {
                 resolve(name: name, endpoint: result.endpoint, generation: token)
             }
         }
-        for gone in Set(endpoints.keys).subtracting(seen) {
+        let goneServices = endpoints.keys.filter { !seen.contains($0) }
+        for gone in goneServices {
             endpoints[gone] = nil
             resolveTasks.removeValue(forKey: gone)?.cancel()
         }

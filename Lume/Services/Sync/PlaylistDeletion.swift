@@ -93,7 +93,7 @@ nonisolated enum PlaylistDeletion {
 
         // Prune the guide listings for channels no surviving playlist carries,
         // in `IN` batches well under SQLite's bound-variable limit.
-        let orphaned = Array(removedChannelIDs.subtracting(survivingChannelIDs)).sorted()
+        let orphaned = removedChannelIDs.filter { !survivingChannelIDs.contains($0) }.sorted()
         for start in stride(from: 0, to: orphaned.count, by: 500) {
             let chunk = Array(orphaned[start ..< min(start + 500, orphaned.count)])
             try? bulk.delete(model: EPGListing.self, where: #Predicate { chunk.contains($0.channelId) })

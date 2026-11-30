@@ -52,7 +52,9 @@ nonisolated extension CatalogScope {
     /// least one member contributes, and no playlist's hidden tabs apply. With
     /// no playlist at all every tab shows.
     func visibleTabs(isolatedHidden hidden: Set<PlaylistTab>) -> Set<PlaylistTab> {
-        guard isCombined else { return Set(PlaylistTab.allCases).subtracting(hidden) }
+        guard isCombined else {
+            return Set(PlaylistTab.allCases.filter { !hidden.contains($0) })
+        }
         return Set(PlaylistTab.allCases.filter { !members(for: $0).isEmpty })
     }
 }

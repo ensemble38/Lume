@@ -204,7 +204,8 @@ final class SportsFollowService {
             )
         }
         guard loaded != follows else { return }
-        let gained = Set(loaded.map(\.key)).subtracting(follows.map(\.key))
+        let previousKeys = Set(follows.map(\.key))
+        let gained = Set(loaded.map(\.key).filter { !previousKeys.contains($0) })
         follows = loaded
         publishSnapshot(loaded)
         // Follows that arrived from elsewhere — an iCloud reconcile landing

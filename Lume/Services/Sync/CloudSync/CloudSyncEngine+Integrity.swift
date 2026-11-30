@@ -166,7 +166,7 @@ extension CloudSyncEngine {
             let mirroredPrefixes = Set(mirrored.map(\.uuidString))
             let probe = try MirrorProbe(
                 baselinedPlaylists: baselined.count,
-                missingPlaylists: baselined.subtracting(mirrored).count,
+                missingPlaylists: baselined.count { !mirrored.contains($0) },
                 mirrorHasProfiles: cloudContext.fetchCount(FetchDescriptor<UserProfile>()) > 0,
                 baselinedContent: shadow.contentShadowIDs().count { mirroredPrefixes.contains(String($0.prefix(36))) },
                 mirrorContent: cloudContext.fetchCount(FetchDescriptor<UserContentState>())

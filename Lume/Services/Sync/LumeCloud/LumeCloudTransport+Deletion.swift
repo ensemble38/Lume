@@ -90,7 +90,7 @@ extension LumeCloudTransport {
         }
         for entry in keysByModel.values {
             let present = try presentKeys(entry.keys, as: entry.model, in: context)
-            removed += entry.keys.subtracting(present)
+            removed.formUnion(entry.keys.filter { !present.contains($0) })
         }
         guard !removed.isEmpty else { return }
         liftQuotaHold()

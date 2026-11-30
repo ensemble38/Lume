@@ -117,7 +117,9 @@ actor EPGSyncManager {
         let allSourcesRead = downloads.count == sources.count
         deleteListings(
             notIn: seenListingIDs,
-            on: allSourcesRead ? nil : knownChannelIDs.subtracting(unclaimedChannelIDs)
+            on: allSourcesRead
+                ? nil
+                : Set(knownChannelIDs.filter { !unclaimedChannelIDs.contains($0) })
         )
         return anySucceeded
     }

@@ -156,7 +156,8 @@ final class PremiumManager {
             let loaded = try await Product.products(for: ids)
             products = loaded.sorted { $0.price < $1.price }
             if products.count != ids.count {
-                let missing = Set(ids).subtracting(products.map(\.id))
+                let loadedIDs = Set(products.map(\.id))
+                let missing = Set(ids.filter { !loadedIDs.contains($0) })
                 Logger.premium.error("Missing products (not configured?): \(missing, privacy: .public)")
             }
         } catch {
