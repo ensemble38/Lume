@@ -1056,9 +1056,11 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "SIDE_LOAD $(inherited)";
-				// Xcode 26.6's Swift optimizer crashes in EarlyPerfInliner when
-				// compiling the full Lume module at once. Keep -O but compile
-				// primary files separately for the sideload configuration.
+				// Swift 6.3.3 (Xcode 26.6) crashes in EarlyPerfInliner while
+				// optimizing synthesized MainActor-isolated deinits. This is
+				// fixed in Swift 6.4. Disable only the affected pass for the
+				// sideload configuration while preserving the rest of -O.
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xllvm -sil-disable-pass=early-inline";
 				SWIFT_COMPILATION_MODE = incremental;
 			};
 			name = Sideload;
