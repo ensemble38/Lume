@@ -2,6 +2,9 @@ name: Build iPhone IPA
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - codex/iphone-v3.4.0-controls
 
 permissions:
   contents: read
