@@ -16,7 +16,12 @@ let package = Package(
         .library(name: "LumeAetherBridge", type: .dynamic, targets: ["LumeAetherBridge"])
     ],
     dependencies: [
-        .package(url: "https://github.com/superuser404notfound/AetherEngine", exact: "7.75.0")
+        // v7.75.0 plus the Xcode 26.6 release-build type-check fix used by
+        // this sideload build. Pin the revision so future builds are exact.
+        .package(
+            url: "https://github.com/ensemble38/AetherEngine",
+            revision: "b0923922525455a0eff39125b3b4743acdd2cc62"
+        )
     ],
     targets: [
         .target(
