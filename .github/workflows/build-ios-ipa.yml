@@ -97,7 +97,8 @@ jobs:
           } > .env || true
 
       - name: Restore VLCKit binary cache
-        uses: actions/cache@v4
+        id: vlckit-cache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/VLCKit-4.0-20260831-1526.zip
           key: vlckit-4.0-20260831-1526-c61a42052ec4c1315325fba81f8893f4ccf639d92bf61dd1b3c37c3a2f26b8e3
@@ -188,8 +189,16 @@ jobs:
 
           swift package --package-path Vendor/VLCKit dump-package > "$RUNNER_TEMP/vlckit-package.json"
 
+      - name: Save VLCKit binary cache
+        if: steps.vlckit-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/VLCKit-4.0-20260831-1526.zip
+          key: vlckit-4.0-20260831-1526-c61a42052ec4c1315325fba81f8893f4ccf639d92bf61dd1b3c37c3a2f26b8e3
+
       - name: Restore Swift package cache
-        uses: actions/cache@v4
+        id: spm-cache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/Lume-SPM
           key: lume-spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Lume/Lume.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'Lume/LumeAetherBridge/Package.resolved') }}
@@ -202,6 +211,13 @@ jobs:
             -scheme Lume \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/Lume-SPM" \
             2>&1 | tee "$RUNNER_TEMP/resolve.log"
+
+      - name: Save Swift package cache
+        if: steps.spm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/Lume-SPM
+          key: lume-spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Lume/Lume.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'Lume/LumeAetherBridge/Package.resolved') }}
 
       - name: Archive unsigned iPhone app
         run: |
