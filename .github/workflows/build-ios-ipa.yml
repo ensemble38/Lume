@@ -170,17 +170,17 @@ jobs:
           project = Path("Lume.xcodeproj/project.pbxproj")
           text = project.read_text()
           old = '''\t\tC6FF000C2FC5A59D00484603 /* XCRemoteSwiftPackageReference "VLCKit" */ = {
-\t\t\tisa = XCRemoteSwiftPackageReference;
-\t\t\trepositoryURL = "https://code.videolan.org/videolan/VLCKit.git";
-\t\t\trequirement = {
-\t\t\t\tkind = exactVersion;
-\t\t\t\tversion = "4.0.0-a24";
-\t\t\t};
-\t\t};'''
+          \t\t\tisa = XCRemoteSwiftPackageReference;
+          \t\t\trepositoryURL = "https://code.videolan.org/videolan/VLCKit.git";
+          \t\t\trequirement = {
+          \t\t\t\tkind = exactVersion;
+          \t\t\t\tversion = "4.0.0-a24";
+          \t\t\t};
+          \t\t};'''
           new = '''\t\tC6FF000C2FC5A59D00484603 /* XCLocalSwiftPackageReference "Vendor/VLCKit" */ = {
-\t\t\tisa = XCLocalSwiftPackageReference;
-\t\t\trelativePath = Vendor/VLCKit;
-\t\t};'''
+          \t\t\tisa = XCLocalSwiftPackageReference;
+          \t\t\trelativePath = Vendor/VLCKit;
+          \t\t};'''
           if text.count(old) != 1:
               raise SystemExit("Expected exactly one VLCKit package reference")
           project.write_text(text.replace(old, new))
