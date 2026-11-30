@@ -20,7 +20,7 @@ let package = Package(
         // this sideload build. Pin the revision so future builds are exact.
         .package(
             url: "https://github.com/ensemble38/AetherEngine",
-            revision: "b0923922525455a0eff39125b3b4743acdd2cc62"
+            revision: "adc65e8eac190a72269d8f4efefab9b8e8a27b57"
         )
     ],
     targets: [
