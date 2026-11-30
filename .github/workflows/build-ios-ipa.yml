@@ -20,7 +20,7 @@ env:
 jobs:
   build-ios:
     name: Build unsigned iPhone IPA
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 120
     defaults:
       run:
@@ -55,17 +55,17 @@ jobs:
           ref: ${{ env.CLOUD_REF }}
           path: LumeCloud
 
-      - name: Select and verify Xcode 27.2
+      - name: Select and verify Xcode 26.6
         run: |
           set -euo pipefail
-          sudo xcode-select -s /Applications/Xcode_27.2.app
+          sudo xcode-select -s /Applications/Xcode_26.6.app
           xcodebuild -version | tee "$RUNNER_TEMP/xcode-version.txt"
           version="$(xcodebuild -version | awk '/Xcode/{print $2}')"
           python3 - "$version" <<'PY'
           import sys
           parts = tuple(int(p) for p in sys.argv[1].split('.')[:2])
-          if parts < (27, 2):
-              raise SystemExit(f"Xcode 27.2+ required; runner has {sys.argv[1]}")
+          if parts < (26, 6):
+              raise SystemExit(f"Xcode 26.6+ required; runner has {sys.argv[1]}")
           PY
 
       - name: Download Metal toolchain
