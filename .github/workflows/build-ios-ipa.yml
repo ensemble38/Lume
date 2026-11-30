@@ -108,14 +108,18 @@ jobs:
       - name: Archive unsigned iPhone app
         run: |
           set -euo pipefail
+          rm -rf "$RUNNER_TEMP/Lume-Build.xcresult"
           xcodebuild archive \
             -project Lume.xcodeproj \
             -scheme Lume \
             -configuration Sideload \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Lume-iPhone.xcarchive" \
+            -resultBundlePath "$RUNNER_TEMP/Lume-Build.xcresult" \
             -derivedDataPath "$RUNNER_TEMP/Lume-DerivedData" \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/Lume-SPM" \
+            -jobs 2 \
+            -showBuildTimingSummary \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' \
@@ -123,6 +127,42 @@ jobs:
             ONLY_ACTIVE_ARCH=NO \
             ARCHS=arm64 \
             2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Collect archive diagnostics
+        if: failure()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/failure-diagnostics"
+          for file in \
+            "$RUNNER_TEMP/build.log" \
+            "$RUNNER_TEMP/resolve.log" \
+            "$RUNNER_TEMP/xcode-version.txt"
+          do
+            if [ -f "$file" ]; then
+              cp "$file" "$RUNNER_TEMP/failure-diagnostics/"
+            fi
+          done
+          if [ -d "$RUNNER_TEMP/Lume-Build.xcresult" ]; then
+            ditto "$RUNNER_TEMP/Lume-Build.xcresult" \
+              "$RUNNER_TEMP/failure-diagnostics/Lume-Build.xcresult"
+            xcrun xcresulttool get test-results summary \
+              --path "$RUNNER_TEMP/Lume-Build.xcresult" \
+              > "$RUNNER_TEMP/failure-diagnostics/xcresult-summary.txt" 2>&1 || true
+          fi
+          if [ -d "$HOME/Library/Logs/DiagnosticReports" ]; then
+            find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -type f \
+              -newermt '2 hours ago' -print \
+              > "$RUNNER_TEMP/failure-diagnostics/diagnostic-report-files.txt" || true
+          fi
+
+      - name: Upload archive failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lume-v3.4.0-iPhone-build-failure
+          path: ${{ runner.temp }}/failure-diagnostics/
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Package and validate IPA
         run: |
