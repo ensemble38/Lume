@@ -308,7 +308,7 @@ final class SportsSyncService {
     func pollTick(now: Date = Date()) async {
         guard isEntitled(), let provider else { return }
         let stale = staleLeagueIds(now: now)
-        let refreshing = (pass?.leagueIds ?? []).union(stale)
+        let refreshing = (pass?.leagueIds ?? []).addingAll(stale)
         async let settledPoll = pollLiveDays(now: now, provider: provider) { !refreshing.contains($0.id) }
         await refresh(leagueIds: stale, now: now)
         await pollLiveDays(now: now, provider: provider) {
