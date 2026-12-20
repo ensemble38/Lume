@@ -204,12 +204,14 @@ final class SportsFollowService {
             )
         }
         guard loaded != follows else { return }
-        // Keep both operands as Set<String>. Xcode 26.6's release optimizer
-        // crashes while specializing Set.subtracting against Array<String>.
+        // Swift 6.3.3 can emit invalid ownership SIL while specializing the
+        // generic Set.subtracting implementation in optimized builds.
         let currentKeys = Set(loaded.map(\.key))
         let previousKeys = Set(follows.map(\.key))
-        let gained = currentKeys.subtracting(previousKeys)
-        let lost = previousKeys.subtracting(currentKeys)
+        var gained = currentKeys
+        gained.removeAll(previousKeys)
+        var lost = previousKeys
+        lost.removeAll(currentKeys)
         follows = loaded
         publishSnapshot(loaded)
         // Follows that arrived from elsewhere — an iCloud reconcile landing

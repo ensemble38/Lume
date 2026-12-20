@@ -117,9 +117,17 @@ actor EPGSyncManager {
         // A source that failed to download keeps the guide it had: then only
         // the channels this refresh did write lose their outdated listings.
         let allSourcesRead = downloads.count == sources.count
+        var refreshedChannelIDs: Set<String>?
+        if allSourcesRead {
+            refreshedChannelIDs = nil
+        } else {
+            var claimedChannelIDs = knownChannelIDs
+            claimedChannelIDs.removeAll(unclaimedChannelIDs)
+            refreshedChannelIDs = claimedChannelIDs
+        }
         deleteListings(
             notIn: seenListingIDs,
-            on: allSourcesRead ? nil : knownChannelIDs.subtracting(unclaimedChannelIDs),
+            on: refreshedChannelIDs,
             historyHours: LiveTVGuideSettings.historyHours()
         )
         return anySucceeded
