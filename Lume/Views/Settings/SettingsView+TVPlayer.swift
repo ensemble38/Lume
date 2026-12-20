@@ -85,6 +85,7 @@ import SwiftUI
                     if OpenSubtitlesService.shared.isConfigured {
                         tvDrillInRow(label: Text(verbatim: "OpenSubtitles"), opens: .openSubtitles) { showingOpenSubtitles = true }
                     }
+                    tvDrillInRow(label: Text(verbatim: "Bazarr"), opens: .bazarr) { showingBazarr = true }
                     Text("Turn on subtitles when a movie, episode or recording has them in one of your subtitle languages.")
                         .font(.system(size: 20))
                         .foregroundStyle(.secondary)
@@ -115,6 +116,8 @@ import SwiftUI
                         .padding(.top, 6)
 
                     TVLiveQualitySwitchRow()
+
+                    TVPauseLiveTVRow()
                 }
 
                 // Its own section rather than a row under Live TV: it governs
@@ -131,6 +134,11 @@ import SwiftUI
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, TVSettingsMetrics.rowHPadding)
                         .padding(.top, 6)
+
+                    Text("While a live channel is paused or rewound, left and right skip back and forward instead.")
+                        .font(.system(size: 20))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, TVSettingsMetrics.rowHPadding)
                 }
 
                 tvStreamInfoSection
@@ -288,6 +296,10 @@ import SwiftUI
                 showingOpenSubtitles = false
                 return .openSubtitles
             }
+            if showingBazarr {
+                showingBazarr = false
+                return .bazarr
+            }
             if showingSubtitleStyle {
                 showingSubtitleStyle = false
                 return .subtitleStyle
@@ -395,6 +407,32 @@ import SwiftUI
             TVOptionToggleRow(title: "Show Quality Switch", isOn: $liveQualitySwitch)
 
             Text("While watching a live channel, switch to the same channel in another quality, such as HD, FHD or 4K, when your playlist lists it more than once.")
+                .font(.system(size: 20))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, TVSettingsMetrics.rowHPadding)
+                .padding(.top, 6)
+        }
+    }
+
+    /// The Pause Live TV length, cycling through
+    /// `PlayerSettings.Timeshift.windowMinutesOptions`. Holds its own setting so
+    /// `SettingsView` stays within the line-count cap.
+    private struct TVPauseLiveTVRow: View {
+        @AppStorage(PlayerSettings.Timeshift.windowMinutesKey)
+        private var windowMinutes = PlayerSettings.Timeshift.windowMinutesDefault
+
+        var body: some View {
+            let options = PlayerSettings.Timeshift.windowMinutesOptions
+            let current = options.contains(windowMinutes) ? windowMinutes : PlayerSettings.Timeshift.windowMinutesDefault
+            TVOptionCycleRow(
+                title: "Pause Live TV",
+                valueLabel: PlayerSettings.Timeshift.displayName(forMinutes: current)
+            ) {
+                let index = options.firstIndex(of: current) ?? 0
+                windowMinutes = options[(index + 1) % options.count]
+            }
+
+            Text("Pause a live channel and rewind it up to this far. Works when the channel plays with AetherEngine, the default player engine.")
                 .font(.system(size: 20))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, TVSettingsMetrics.rowHPadding)

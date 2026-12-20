@@ -7,6 +7,7 @@
 //  that view file focused on the SwiftUI body.
 //
 
+import AVFoundation
 import CoreMedia
 import Foundation
 import KSPlayer
@@ -96,6 +97,18 @@ final nonisolated class LumeKSOptions: KSOptions {
         guard matchesDisplayCriteria.withLock({ $0 }) else { return }
         super.playerLayerDeinit()
     }
+
+    /// KSPlayer's own version tallies the interlace detector's per-frame log
+    /// lines in `UInt` counters and subtracts them (`bff - progressive`), which
+    /// traps as soon as a difference goes negative: with Auto Deinterlace on,
+    /// every software-decoded stream crashed within a few frames (3.5.2 on
+    /// Apple TV, "arithmetic overflow" in `KSOptions.filter(log:)`). Its only
+    /// output, `videoInterlacingType`, is read nowhere, so the tally is dropped
+    /// rather than reimplemented. Interlaced streams still get yadif from
+    /// `process(assetTrack:)`, which goes by the container's field order.
+    ///
+    /// Called on FFmpeg's decode thread for every filter log line.
+    override func filter(log _: String) {}
 
     /// Call from every manual audio-track pick, before `select(track:)`.
     func noteManualAudioSelection() {
@@ -226,7 +239,12 @@ enum KSPlayerOptionsFactory {
         options.isSecondOpen = settings.secondOpen
         options.isAccurateSeek = settings.accurateSeek
         options.isLoopPlay = settings.loopPlay
-        options.autoDeInterlace = settings.autoDeinterlace
+        // Never KSPlayer's own auto de-interlace: all it does is append `idet`
+        // to tally field order (see `LumeKSOptions.filter(log:)`), and with
+        // VideoToolbox frames that filter crashes while the graph is configured
+        // (3.5.0 on Apple TV). Interlaced streams get yadif from
+        // `process(assetTrack:)` regardless of this flag.
+        options.autoDeInterlace = false
         options.autoRotate = settings.autoRotate
         options.videoAdaptable = settings.adaptive
         options.nobuffer = settings.noBuffer
@@ -240,6 +258,10 @@ enum KSPlayerOptionsFactory {
         // unconditionally would change the open path for every IPTV stream.
         if let headers = media.httpHeaders, !headers.isEmpty {
             options.appendHeader(headers)
+        }
+        if let userAgent = media.userAgent {
+            options.userAgent = userAgent
+            options.avOptions[AVURLAssetHTTPUserAgentKey] = userAgent
         }
         if !media.isLive, media.startTime > 1 {
             options.startPlayTime = media.startTime

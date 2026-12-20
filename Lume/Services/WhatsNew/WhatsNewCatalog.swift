@@ -24,6 +24,54 @@ nonisolated enum WhatsNewCatalog {
 
     private static let releases3: [WhatsNewRelease] = [
         WhatsNewRelease(
+            version: AppVersion(3, 6),
+            highlights: [
+                WhatsNewItem(
+                    id: "3.6.guide-history",
+                    symbol: "clock.arrow.circlepath",
+                    title: text("whatsNew.3_6.guideHistory.title", "See More of the Past in the Guide"),
+                    summary: text(
+                        "whatsNew.3_6.guideHistory.summary",
+                        "On channels with catch-up, the TV guide can now reach up to three days back so you can replay what you missed. Find it in Settings › TV Guide."
+                    )
+                ),
+                WhatsNewItem(
+                    id: "3.6.portrait-player",
+                    symbol: "rectangle.portrait.topthird.inset.filled",
+                    title: text("whatsNew.3_6.portraitPlayer.title", "More Room in Portrait"),
+                    summary: text(
+                        "whatsNew.3_6.portraitPlayer.summary",
+                        "Hold your iPhone or iPad upright and the player sits at the top, with the TV guide or the episodes below. Turn it off in Settings › Player."
+                    ),
+                    platforms: [.iOS]
+                ),
+                WhatsNewItem(
+                    id: "3.6.live-pause",
+                    symbol: "pause.circle",
+                    title: text("whatsNew.3_6.livePause.title", "Pause Live TV"),
+                    summary: text(
+                        "whatsNew.3_6.livePause.summary",
+                        "Pause a live channel and pick up where you left off, rewind a few minutes, or skip ahead until you’re back to live."
+                    ),
+                    platforms: [.iOS, .macOS, .tvOS]
+                )
+            ],
+            notes: [
+                text(
+                    "whatsNew.3_6.customUserAgent.note",
+                    "If your provider only works with certain players, you can now set the User-Agent Lume uses when it connects. Find it in the playlist’s settings."
+                ),
+                text(
+                    "whatsNew.3_6.sportsHub.note",
+                    "Darts and EuroLeague basketball are now in the Sports Hub."
+                ),
+                text(
+                    "whatsNew.3_6.bazarr.note",
+                    "If you run Bazarr, Lume can now load subtitles from it, next to OpenSubtitles. Find it in Settings › Player."
+                )
+            ]
+        ),
+        WhatsNewRelease(
             version: AppVersion(3, 5),
             highlights: [
                 WhatsNewItem(

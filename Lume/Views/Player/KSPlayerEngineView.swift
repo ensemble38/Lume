@@ -184,6 +184,7 @@ struct KSPlayerEngineView: View {
     // `dismiss` / `autoHideInterval` are internal so the shared
     // transport actions in `KSPlayerEngineView+Actions.swift` can reach them.
     @Environment(\.dismiss) var dismiss
+    @Environment(\.playerWillDismiss) var playerWillDismiss
     @Environment(\.scenePhase) private var scenePhase
 
     let autoHideInterval: TimeInterval = 4
@@ -473,7 +474,7 @@ struct KSPlayerEngineView: View {
                         chaseVideoInfo()
                     }
                 }
-                .ignoresSafeArea()
+                .playerSurfaceIgnoresSafeArea()
 
                 zapFrameOverlay
 
