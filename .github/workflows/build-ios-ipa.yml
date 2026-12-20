@@ -300,7 +300,7 @@ jobs:
           ! lipo -archs "$executable" | grep -Eq 'x86_64|i386'
           test "$bundle_id" = 'com.bilipp.lume'
           test "$version" = '3.5.2'
-          test "$build" = '40'
+          test "$build" = '43'
           test ! -e "$app/embedded.mobileprovision"
           if codesign -dv "$app" >"$RUNNER_TEMP/codesign.txt" 2>&1; then
             echo 'Expected unsigned app, but codesign found a signature' >&2
