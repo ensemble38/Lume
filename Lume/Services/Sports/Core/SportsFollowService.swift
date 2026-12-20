@@ -204,8 +204,12 @@ final class SportsFollowService {
             )
         }
         guard loaded != follows else { return }
-        let gained = Set(loaded.map(\.key)).subtracting(follows.map(\.key))
-        let lost = Set(follows.map(\.key)).subtracting(loaded.map(\.key))
+        // Keep both operands as Set<String>. Xcode 26.6's release optimizer
+        // crashes while specializing Set.subtracting against Array<String>.
+        let currentKeys = Set(loaded.map(\.key))
+        let previousKeys = Set(follows.map(\.key))
+        let gained = currentKeys.subtracting(previousKeys)
+        let lost = previousKeys.subtracting(currentKeys)
         follows = loaded
         publishSnapshot(loaded)
         // Follows that arrived from elsewhere — an iCloud reconcile landing
